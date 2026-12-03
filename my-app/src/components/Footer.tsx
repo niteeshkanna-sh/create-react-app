@@ -230,25 +230,17 @@ export function Footer() {
         </div>
       </div>
 
-      {/* The line and the row under it: the copyright on one side, the two
-          things somebody down here still might want on the other. */}
+      {/* The line and the row under it: the copyright, and nothing else.
+
+          It used to carry Tariff and Enquire on the right, which were the
+          seventh and eighth links in a footer that already lists Tariff
+          under Quick links and Contact under Company, four inches above.
+          A second offer of the same two pages, in smaller type, under a
+          rule, is not a shortcut -- it is the same column twice. */}
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-[86rem] flex-col gap-2 px-5 py-5 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12">
+        <div className="mx-auto max-w-[86rem] px-5 py-5 text-sm sm:px-8 lg:px-12">
           <p>
             &copy; {new Date().getFullYear()} {seo.site.name}. All rights reserved.
-          </p>
-          {/* tap-list, because these two are standalone links rather than
-              words in a sentence -- 20px of line is not a thumb target. */}
-          <p className="tap-list flex items-center gap-3">
-            <Link to="/tariff" className="transition hover:text-gold">
-              Tariff
-            </Link>
-            <span aria-hidden="true" className="text-white/25">
-              &bull;
-            </span>
-            <Link to="/contact#enquire" className="transition hover:text-gold">
-              Enquire
-            </Link>
           </p>
         </div>
       </div>
