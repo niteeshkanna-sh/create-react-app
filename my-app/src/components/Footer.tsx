@@ -4,6 +4,7 @@ import { useHome } from '../content';
 import { readablePhone } from '../lib/phone';
 import { SocialLinks, hasSocialLinks } from './SocialLinks';
 import { Icon3d } from './Icon3d';
+import { Logo } from './Logo';
 
 /**
  * The foot of every page: who we are, where to go, how to reach us.
@@ -84,10 +85,17 @@ export function Footer() {
       <div className="mx-auto grid max-w-[86rem] grid-cols-2 gap-x-6 gap-y-9 px-5 py-14 sm:gap-x-8 sm:px-8 sm:py-16 lg:grid-cols-12 lg:gap-8 lg:px-12">
         {/* Who */}
         <div className="col-span-2 lg:col-span-3">
-          {/* The name set in type, not the lockup: the header already carries
-              the artwork, and words stay crisp at any size. */}
-          <p className="text-lg font-bold tracking-tight text-white">{seo.site.name}</p>
-          <p className="eyebrow-gold mt-1 text-[11px]">Premium Rentals</p>
+          {/* The lockup, not the name set in type. The name is drawn into the
+              artwork, so printing it underneath would say "NiteSha Cars &
+              Bikes" twice in two faces -- and it is still in the copyright
+              line below as text, which is where a crawler reads it anyway.
+
+              Drawn at exactly the header's size so the browser picks the
+              same rung off the ladder and serves it from cache: a footer
+              logo at some other width is a second file for a mark the page
+              already has. */}
+          <Logo lazy />
+          <p className="eyebrow-gold mt-3 text-[11px]">Premium Rentals</p>
           <p className="mt-4 text-sm leading-relaxed">{f.blurb}</p>
         </div>
 
