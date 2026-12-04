@@ -107,14 +107,18 @@ function admin_ability_list(array $me): string
     return implode(' ', $can);
 }
 
-/** The plate beside a navigation entry. */
+/** The mark beside a navigation entry. */
 function admin_nav_icon(string $name): string
 {
     require_once __DIR__ . '/icons.php';
 
-    // Twenty-two rather than seventeen: a plate has a gradient, a gloss and a
-    // rim in it, and at seventeen pixels all three are one smudge.
-    return admin_icon3d($name, 22, null, 'ns-ico ns-ico3d');
+    // No tile. This rail is near-black, its hover is a white tint and the
+    // entry you are on is painted brand amber -- and the icon on that one
+    // used to be a gold plate, which is a gold plate on an amber row. A line
+    // icon in currentColor is right on all three without choosing a tone per
+    // state, and it is far clearer at this size than a gradient, a gloss and
+    // a rim squeezed into 22 pixels ever was.
+    return admin_icon_line($name, 22, 'ns-ico');
 }
 
 /**
