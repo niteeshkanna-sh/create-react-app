@@ -190,8 +190,10 @@ button { font-family: inherit; }
 .ns-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .ns-item.is-on { background: var(--accent); color: #14100D; }
 .ns-item.is-on .ns-ico { opacity: 1; }
+/* Dimmed until you are on it, which is what the label beside it does too.
+   This used to be overridden straight back to 1 by a rule for the plates the
+   nav drew; the nav draws line icons now and the dimming applies. */
 .ns-ico { flex-shrink: 0; opacity: 0.82; }
-.ns-item .ns-ico3d { opacity: 1; }
 .ns-item-label { flex: 1; min-width: 0; }
 
 .ns-item .tab-count {
