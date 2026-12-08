@@ -228,7 +228,12 @@ export function Enquiry() {
             onChange={(e) => setSelectedCar(e.target.value)}
             {...wrong('requirements')}
           >
-            <option value="">No preference</option>
+            {/* The same words as the hero's form, which is the point: one
+                site should not call the empty choice "No preference" in one
+                place and "Choose vehicle" in another. Still optional, still
+                an empty value -- a prompt gets the list opened, where a
+                default that reads as an answer already given does not. */}
+            <option value="">Choose vehicle</option>
             {cars.map((c) => (
               <option key={c.id} value={`${c.brand} ${c.name}`}>
                 {c.brand} {c.name}
