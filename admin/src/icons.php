@@ -1,30 +1,61 @@
 <?php
 /**
- * The panel's icons: a coloured plate with a mark on it.
+ * The panel's icons: a flat tile with a mark on it, or no tile at all.
  *
  * The same recipe the site uses (my-app/src/components/Icon3d.tsx) written for
- * the server: a plate with a diagonal gradient, a gloss across its top half, a
- * shadow underneath and a rim inside the edge, with the mark in white on top.
- * Two copies rather than one, because the panel is PHP served from a different
- * machine and shares no build with the site -- the same trade the content
- * defaults already make.
+ * the server. Two copies rather than one, because the panel is PHP served from
+ * a different machine and shares no build with the site -- the same trade the
+ * content defaults already make.
  *
- * Every id inside is suffixed, because six plates on a page all defining
- * "plate" would every one of them paint with whichever the browser read last.
+ * These were glossy plates: a diagonal gradient, a gloss across the top half,
+ * a rim inside the edge and a drop shadow under it. The site dropped all four
+ * and the panel kept them, which left the two halves of one business looking
+ * like they were built a decade apart.
  *
- * Only where the icon is big enough to carry it. The bin on a table row and
- * the chevron on a summary stay hairlines: a plate at sixteen pixels is a
- * coloured square with something indistinct on it.
+ * Dropping them fixed something the gloss was hiding, too. The sidebar's
+ * active entry is painted with --accent, the brand amber, and the icon on it
+ * was a gold plate: a gold plate on an amber row, which is the one row in the
+ * panel where you most want to see where you are. The nav takes no tile now.
+ *
+ * Two shapes, and the size decides which:
+ *
+ *   admin_icon_line()  no tile, the mark in currentColor. For the nav, where
+ *                      the icon is 22px, sits beside its own label, and has
+ *                      to work on near-black, on amber and on a hover tint.
+ *   admin_icon3d()     a solid tile with a mark on it. For the dashboard's
+ *                      counters, which are 34px on a white card.
+ *
+ * A tile at sixteen pixels is a coloured square with something indistinct on
+ * it, so the bin on a table row and the chevron on a summary stay hairlines.
  */
 
-/** Light end, dark end. The dark end is also the shadow. */
+/**
+ * The colours a tile can be: the fill, and the mark drawn on it.
+ *
+ * Every one of these is drawn on the panel's white card (--surface) or its
+ * cream page (--bg), never on the near-black sidebar -- the nav is line icons
+ * now -- so unlike the site's table there is only one background to clear.
+ * Measured as tile against #fff, then mark against tile:
+ *
+ *     bronze   #a35f1c   4.99    white mark   4.99
+ *     green    #128c3e   4.33    white mark   4.33
+ *     plum     #7b2f86   8.10    white mark   8.10
+ *     slate    #465a7e   6.95    white mark   6.95
+ *     navy     #231a0d  17.14    gold mark   10.86
+ *     gold     #ffb020   1.83    navy mark   10.01   see below
+ *
+ * Gold is the one that does not clear 3:1 against white, and it is kept
+ * because it is the brand colour and its mark is 10:1 within the tile. It is
+ * not a default for anything the dashboard draws; if it is ever asked for on
+ * a white card, that figure is the reason it looks soft.
+ */
 const ADMIN_ICON_TONES = [
-    'gold'   => ['#f6dc84', '#c9a227'],
-    'bronze' => ['#e6a860', '#a85f22'],
-    'navy'   => ['#2b3a72', '#0a0e20'],
-    'green'  => ['#5ee08a', '#128c3e'],
-    'plum'   => ['#d08bd6', '#7b2f86'],
-    'slate'  => ['#9fb0cc', '#465a7e'],
+    'gold'   => ['#ffb020', '#1a1407'],
+    'bronze' => ['#a35f1c', '#ffffff'],
+    'navy'   => ['#231a0d', '#ffc53d'],
+    'green'  => ['#128c3e', '#ffffff'],
+    'plum'   => ['#7b2f86', '#ffffff'],
+    'slate'  => ['#465a7e', '#ffffff'],
 ];
 
 /** The mark, drawn in a 24-unit box, and the plate it sits on by default. */
@@ -52,43 +83,63 @@ function admin_icon_glyphs(): array
 }
 
 /**
- * One icon, as markup.
+ * One icon on a tile, as markup.
  *
  * @param string      $name  a key of admin_icon_glyphs()
- * @param int         $size  rendered edge to edge, shadow included
- * @param string|null $tone  overrides the glyph's own plate colour
+ * @param int         $size  the tile, edge to edge
+ * @param string|null $tone  overrides the glyph's own tile colour
  */
 function admin_icon3d(string $name, int $size = 30, ?string $tone = null, string $class = 'ns-ico3d'): string
 {
-    static $n = 0;
-    $n++;
-
     $glyphs = admin_icon_glyphs();
     if (!isset($glyphs[$name])) {
         return '';
     }
 
     [$defaultTone, $paths] = $glyphs[$name];
-    $key   = $tone !== null && isset(ADMIN_ICON_TONES[$tone]) ? $tone : $defaultTone;
-    [$light, $dark] = ADMIN_ICON_TONES[$key];
-    $uid = 'i' . $n;
+    $key = $tone !== null && isset(ADMIN_ICON_TONES[$tone]) ? $tone : $defaultTone;
+    [$tile, $ink] = ADMIN_ICON_TONES[$key];
 
+    // No <defs> and so no ids to collide. Five plates on the dashboard each
+    // defining "plate" used to need a suffix apiece or they all painted with
+    // whichever the browser read last; a solid fill has nothing to name.
+    //
+    // The mark is scaled 1.2 and the stroke is 2. With the gloss gone the
+    // tile no longer needs clear space around its edge to show, so the mark
+    // can have it instead -- 24 units of a 48 unit tile rather than 20.
     return '<svg class="' . htmlspecialchars($class, ENT_QUOTES) . '" width="' . $size . '" height="' . $size . '"'
         . ' viewBox="0 0 48 48" aria-hidden="true" focusable="false">'
-        . '<defs>'
-        . '<linearGradient id="plate-' . $uid . '" x1="0.15" y1="0" x2="0.85" y2="1">'
-        . '<stop offset="0%" stop-color="' . $light . '"/><stop offset="100%" stop-color="' . $dark . '"/></linearGradient>'
-        . '<linearGradient id="gloss-' . $uid . '" x1="0" y1="0" x2="0" y2="1">'
-        . '<stop offset="0%" stop-color="#fff" stop-opacity="0.5"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient>'
-        . '<filter id="drop-' . $uid . '" x="-30%" y="-20%" width="160%" height="160%">'
-        . '<feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="' . $dark . '" flood-opacity="0.45"/></filter>'
-        . '</defs>'
-        . '<g filter="url(#drop-' . $uid . ')">'
-        . '<rect x="3" y="2" width="42" height="42" rx="13" fill="url(#plate-' . $uid . ')"/>'
-        . '<rect x="4" y="3" width="40" height="40" rx="12" fill="none" stroke="#fff" stroke-opacity="0.28"/>'
-        . '<rect x="5" y="4" width="38" height="20" rx="11" fill="url(#gloss-' . $uid . ')"/>'
-        . '</g>'
-        . '<g transform="translate(12 11)" fill="none" stroke="#fff" stroke-width="1.7"'
-        . ' stroke-linecap="round" stroke-linejoin="round" color="#fff">' . $paths . '</g>'
+        . '<rect x="1" y="1" width="46" height="46" rx="14" fill="' . $tile . '"/>'
+        . '<g transform="translate(9.6 9.6) scale(1.2)" fill="none" stroke="' . $ink . '" stroke-width="2"'
+        . ' stroke-linecap="round" stroke-linejoin="round" color="' . $ink . '">' . $paths . '</g>'
         . '</svg>';
+}
+
+/**
+ * One icon with no tile under it, drawn in whatever colour the text is.
+ *
+ * This is what the navigation takes. An entry there is an icon beside its own
+ * label on one of three backgrounds -- the near-black rail, a hover tint, and
+ * the amber of the entry you are on -- and currentColor is right on all three
+ * without anybody choosing a tone per state. A tile would have to be chosen
+ * for one of them and be wrong on the other two, which is exactly what the
+ * gold plate on the amber row was.
+ *
+ * Stroke 1.9 rather than 1.7: at 22px beside Poppins at 600 a hairline reads
+ * as a faint sketch of the icon rather than as part of the line. The same
+ * number, for the same reason, as the site's line icons.
+ */
+function admin_icon_line(string $name, int $size = 22, string $class = 'ns-ico'): string
+{
+    $glyphs = admin_icon_glyphs();
+    if (!isset($glyphs[$name])) {
+        return '';
+    }
+
+    [, $paths] = $glyphs[$name];
+
+    return '<svg class="' . htmlspecialchars($class, ENT_QUOTES) . '" width="' . $size . '" height="' . $size . '"'
+        . ' viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"'
+        . ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+        . $paths . '</svg>';
 }
