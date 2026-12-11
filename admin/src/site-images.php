@@ -66,6 +66,22 @@ const SITE_IMAGE_SLOTS = [
     'why-us-5'      => 'Why hire from us — photo 5',
     'why-us-6'      => 'Why hire from us — photo 6',
 
+    // One per article, named after the article's own address so a slot can
+    // never drift onto the wrong post when the order of posts changes. The
+    // list is here rather than read from the site because the panel is PHP
+    // on another machine and shares no build with it -- so a new article is
+    // a line in posts.json and a line here, which is the same trade the page
+    // banners above already make.
+    //
+    // An article with no picture is not a hole: the card shows a plain band
+    // with a mark on it, and the article's own banner falls back to the blog
+    // one. So these can be filled in one at a time, or left alone entirely.
+    'blog-driving-in-kanyakumari-district'         => 'Article: Driving in Kanyakumari district: roads, monsoon and what to expect',
+    'blog-km-limits-and-deposits-explained'        => 'Article: KM limits, extra-KM rates and deposits, explained plainly',
+    'blog-self-drive-or-with-a-driver'             => 'Article: Self drive or with a driver? An honest comparison',
+    'blog-one-day-kanyakumari-by-car'              => 'Article: A one-day Kanyakumari drive, with honest timings',
+    'blog-documents-to-rent-a-self-drive-car'      => 'Article: What documents you need to rent a self-drive car in Tamil Nadu',
+
     // Behind the questions band, which stands on the home page and on the
     // tariff page. It had no slot and quietly borrowed the home page's
     // background, so there was no way to set it here and the tariff page's
@@ -121,6 +137,17 @@ const SITE_IMAGE_SHAPES = [
     'blog-hero'     => [16, 5, 1600, 500],
     'places-hero'   => [16, 5, 1600, 500],
     'services-hero' => [16, 5, 1600, 500],
+
+    // An article's own picture. 16:9 because the blog list draws it across
+    // the top of a card at that shape; the article's banner is 16:5 and
+    // crops this one further, which is the right way round -- a banner can
+    // take the middle out of a card picture, where a card cannot put back
+    // what a banner cropped off.
+    'blog-driving-in-kanyakumari-district'         => [16, 9, 1200, 675],
+    'blog-km-limits-and-deposits-explained'        => [16, 9, 1200, 675],
+    'blog-self-drive-or-with-a-driver'             => [16, 9, 1200, 675],
+    'blog-one-day-kanyakumari-by-car'              => [16, 9, 1200, 675],
+    'blog-documents-to-rent-a-self-drive-car'      => [16, 9, 1200, 675],
 
     // Full-bleed sections, which are seen at whatever the window is.
     'home-hero' => [16, 9, 1600, 900],
@@ -187,6 +214,14 @@ const SITE_IMAGE_KEYWORDS = [
     'services-hero' => 'vehicle hire services Kanyakumari district',
 
     'home-hero' => 'self drive car and bike rental Kanyakumari district',
+
+    // Seeded from each article's own title, which is a truer description of
+    // the picture somebody will choose for it than any phrase guessed here.
+    'blog-driving-in-kanyakumari-district'         => 'driving in kanyakumari district: roads, monsoon and what to expect',
+    'blog-km-limits-and-deposits-explained'        => 'km limits, extra-km rates and deposits, explained plainly',
+    'blog-self-drive-or-with-a-driver'             => 'self drive or with a driver? an honest comparison',
+    'blog-one-day-kanyakumari-by-car'              => 'a one-day kanyakumari drive, with honest timings',
+    'blog-documents-to-rent-a-self-drive-car'      => 'what documents you need to rent a self-drive car in tamil nadu',
 
     'chooser-1' => 'daily self drive car rental Nagercoil',
     'chooser-2' => 'weekly self drive car hire Kanyakumari',
