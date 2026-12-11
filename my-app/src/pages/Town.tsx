@@ -191,11 +191,17 @@ export function Town() {
                     →
                   </span>
                 </Link>
+                {/* tap-target on the number: on a phone this is the second
+                    way to act on the page and it was 116x20 points, which is
+                    a thumb's width short. The class takes it to 44 on touch.
+                    The words around it stay as they are -- a link inside a
+                    sentence is exempt, and padding one would break the
+                    line. */}
                 <p className="mt-3 text-center text-sm text-ink-dim">
                   or call{' '}
                   <a
                     href={`tel:${seo.site.phone}`}
-                    className="font-semibold text-navy hover:text-gold-deep"
+                    className="tap-target font-semibold text-navy hover:text-gold-deep"
                   >
                     {readablePhone(seo.site.phone)}
                   </a>

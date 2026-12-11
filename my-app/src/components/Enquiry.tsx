@@ -53,12 +53,73 @@ export function Enquiry() {
   const [startDate, setStartDate] = useState('');
   const [returnDate, setReturnDate] = useState('');
 
+  /**
+   * Moves to the first box the server named, so the reason is read out.
+   *
+   * Highlighting the box is no use to somebody who cannot see it, and no use
+   * to anybody if it is off the bottom of the screen. Moving to it does both
+   * jobs: it scrolls into view and its reason is announced.
+   */
+  function goToFirstBadField(fields: Record<string, string> | undefined) {
+    const first = Object.keys(fields ?? {}).find((k) => k in BOX);
+    if (!first) return;
+    requestAnimationFrame(() => {
+      const el = document.getElementById(BOX[first]);
+      // focus() scrolls on its own, abruptly and only just into view. Taking
+      // that off it and scrolling deliberately puts the box in the middle,
+      // where the reason under it is on screen too.
+      el?.focus({ preventScroll: true });
+      el?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    });
+  }
+
+  /**
+   * The two things worth catching before the network, in the server's words.
+   *
+   * The form keeps noValidate, because the browser's own bubbles are not the
+   * styled message under each box that the rest of this component draws. But
+   * noValidate with no check of our own meant pressing Send on an empty form
+   * posted {"name":"","phone":""} and waited for the 422 to come back. That
+   * works, and it costs a round trip to be told what the page already knew --
+   * and on a bad connection it fails as "Could not reach the booking
+   * service", which is the wrong thing to tell somebody who simply left a
+   * box empty.
+   *
+   * Deliberately no stricter than admin/api/enquiry-submit.php, and in its
+   * order: the Validator's required checks fail the request before the digit
+   * count is reached, so a missing phone says "required" rather than
+   * "not valid". Email is left to the server -- PHP's FILTER_VALIDATE_EMAIL
+   * is stricter than anything worth writing twice, and a check here that
+   * refused an address the server would have taken is worse than the round
+   * trip it saves.
+   */
+  function problemsBeforeSending(name: string, phone: string): Record<string, string> {
+    const wrong: Record<string, string> = {};
+    if (name === '') wrong.name = 'Your name is required.';
+    if (phone === '') wrong.phone = 'Phone number is required.';
+    if (Object.keys(wrong).length > 0) return wrong;
+
+    const digits = phone.replace(/\D/g, '');
+    if (digits.length < 10 || digits.length > 15) {
+      wrong.phone = 'Please enter a valid phone number.';
+    }
+    return wrong;
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setStatus({ kind: 'sending' });
 
     const data = new FormData(event.currentTarget);
     const get = (k: string) => String(data.get(k) ?? '').trim();
+
+    const early = problemsBeforeSending(get('name'), get('phone'));
+    if (Object.keys(early).length > 0) {
+      setStatus({ kind: 'error', message: 'Please correct the highlighted fields.', fields: early });
+      goToFirstBadField(early);
+      return;
+    }
+
+    setStatus({ kind: 'sending' });
 
     const result = await submitEnquiry({
       name: get('name'),
@@ -81,21 +142,7 @@ export function Enquiry() {
     }
 
     setStatus({ kind: 'error', message: result.error, fields: result.fields });
-
-    // Highlighting the box is no use to somebody who cannot see it, and no
-    // use to anybody if it is off the bottom of the screen. Moving to it does
-    // both jobs: it scrolls into view and its reason is read out.
-    const first = Object.keys(result.fields ?? {}).find((k) => k in BOX);
-    if (first) {
-      requestAnimationFrame(() => {
-        const el = document.getElementById(BOX[first]);
-        // focus() scrolls on its own, abruptly and only just into view. Taking
-        // that off it and scrolling deliberately puts the box in the middle,
-        // where the reason under it is on screen too.
-        el?.focus({ preventScroll: true });
-        el?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      });
-    }
+    goToFirstBadField(result.fields);
   }
 
   if (status.kind === 'sent') {
@@ -188,7 +235,7 @@ export function Enquiry() {
             <label className={label} htmlFor="name">
               Your name <span className="text-danger">*</span>
             </label>
-            <input id="name" name="name" required {...wrong('name')} />
+            <input id="name" name="name" required autoComplete="name" {...wrong('name')} />
             {why('name')}
           </div>
 
@@ -201,6 +248,7 @@ export function Enquiry() {
               name="phone"
               type="tel"
               inputMode="tel"
+              autoComplete="tel"
               required
               {...wrong('phone')}
             />
@@ -212,7 +260,7 @@ export function Enquiry() {
           <label className={label} htmlFor="email">
             Email <span className="text-ink-faint">(optional)</span>
           </label>
-          <input id="email" name="email" type="email" {...wrong('email')} />
+          <input id="email" name="email" type="email" autoComplete="email" {...wrong('email')} />
           {why('email')}
         </div>
 
