@@ -229,15 +229,26 @@ export function Enquiry() {
           <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2">
-          <div>
-            <label className={label} htmlFor="name">
-              Your name <span className="text-danger">*</span>
-            </label>
-            <input id="name" name="name" required autoComplete="name" {...wrong('name')} />
-            {why('name')}
-          </div>
+        <div>
+          <label className={label} htmlFor="name">
+            Your name <span className="text-danger">*</span>
+          </label>
+          <input id="name" name="name" required autoComplete="name" {...wrong('name')} />
+          {why('name')}
+        </div>
 
+        {/* The number and where its owner is from, on one row, because they
+            are one question: the nationality is what says whether a bare ten
+            digits is the whole number or whether a country code is missing,
+            and it is what the number will be rung with in mind. They were a
+            field apart with the email between them.
+
+            Two choices rather than a list of countries, because two is what
+            the answer is used for: an Indian licence is handed over at the
+            car, a foreign one needs an International Driving Permit beside
+            it. A country name would be more precise and no more useful, and
+            it would be a free-text box on a phone. */}
+        <div className="grid gap-5 sm:grid-cols-2">
           <div>
             <label className={label} htmlFor="phone">
               Phone number <span className="text-danger">*</span>
@@ -253,6 +264,18 @@ export function Enquiry() {
             />
             {why('phone')}
           </div>
+
+          <div>
+            <label className={label} htmlFor="nationality">
+              Nationality <span className="text-ink-faint">(optional)</span>
+            </label>
+            <select id="nationality" name="nationality" {...wrong('nationality')}>
+              <option value="">Choose nationality</option>
+              <option value="Indian">Indian</option>
+              <option value="Foreign national">Foreign national</option>
+            </select>
+            {why('nationality')}
+          </div>
         </div>
 
         <div>
@@ -261,24 +284,6 @@ export function Enquiry() {
           </label>
           <input id="email" name="email" type="email" autoComplete="email" {...wrong('email')} />
           {why('email')}
-        </div>
-
-        {/* Two choices rather than a list of countries, because two is what
-            the answer is used for: an Indian licence is handed over at the
-            car, a foreign one needs an International Driving Permit beside
-            it. A country name would be more precise and no more useful, and
-            it would be a free-text box on a phone. Optional, like the rest
-            of this half of the form. */}
-        <div>
-          <label className={label} htmlFor="nationality">
-            Nationality <span className="text-ink-faint">(optional)</span>
-          </label>
-          <select id="nationality" name="nationality" {...wrong('nationality')}>
-            <option value="">Choose nationality</option>
-            <option value="Indian">Indian</option>
-            <option value="Foreign national">Foreign national</option>
-          </select>
-          {why('nationality')}
         </div>
 
         {cars.length === 0 ? null : (

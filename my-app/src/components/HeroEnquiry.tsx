@@ -182,18 +182,40 @@ export function HeroEnquiry({
             it keeps the whole row, rather than sitting oddly at two fifths of
             it beside nothing. */}
         <div
-          className={`${cars.length ? 'grid grid-cols-5 gap-2 sm:gap-2.5' : ''} ${
+          // On a phone these are two rows, not three fields crammed into
+          // one. Ten tracks at two, three and five was tried and the number
+          // came out 58 points wide -- a box you cannot read ten digits in.
+          // So the number and the nationality take half each, which is the
+          // pair that belongs together anyway, and the vehicle takes the
+          // whole row under them: its names run to "Maruti Suzuki Swift
+          // Dzire" and it needs the width more than either of them.
+          className={`${cars.length ? 'grid grid-cols-2 gap-2 sm:gap-2.5' : ''} ${
             bar ? 'lg:contents' : ''
           }`}
         >
-          <div className={`${cars.length ? 'col-span-2' : ''} ${bar ? 'lg:col-span-2' : ''}`}>
+          <div className={bar ? 'lg:col-span-2' : ''}>
             <label className={cap} htmlFor="heroPhone">Phone</label>
             <input id="heroPhone" name="phone" required type="tel" inputMode="tel"
                    autoComplete="tel" placeholder="10-digit or +code" className={box} />
           </div>
 
+          {/* Beside the number, because they are one question: the
+              nationality is what says whether a bare ten digits is the whole
+              number or whether a country code is missing. It sat on the far
+              side of the vehicle before. Two choices rather than a list of
+              countries -- the answer is used for one thing, which is whether
+              an International Driving Permit is needed beside the licence. */}
+          <div className={bar ? 'lg:col-span-2' : ''}>
+            <label className={cap} htmlFor="heroNationality">Nationality</label>
+            <select id="heroNationality" name="nationality" className={`${box} pr-7`}>
+              <option value="">Choose</option>
+              <option value="Indian">Indian</option>
+              <option value="Foreign national">Foreign national</option>
+            </select>
+          </div>
+
           {cars.length ? (
-            <div className={`col-span-3 ${bar ? 'lg:col-span-3' : ''}`}>
+            <div className={`col-span-2 ${bar ? 'lg:col-span-3' : ''}`}>
               <label className={cap} htmlFor="heroCar">Vehicle</label>
               <select id="heroCar" name="car" value={car}
                       onChange={(e) => setCar(e.target.value)}
@@ -209,20 +231,6 @@ export function HeroEnquiry({
               </select>
             </div>
           ) : null}
-        </div>
-
-        {/* Two choices, not a list of countries: the answer is used for one
-            thing, which is whether an International Driving Permit is needed
-            beside the licence. A country name would be more precise and no
-            more useful, and it would be a free-text box in a bar that is
-            already five fields long. Optional. */}
-        <div className={bar ? 'lg:col-span-2' : ''}>
-          <label className={cap} htmlFor="heroNationality">Nationality</label>
-          <select id="heroNationality" name="nationality" className={`${box} pr-7`}>
-            <option value="">Choose</option>
-            <option value="Indian">Indian</option>
-            <option value="Foreign national">Foreign national</option>
-          </select>
         </div>
 
         <div className={`grid grid-cols-2 gap-2 sm:gap-2.5 ${bar ? 'lg:contents' : ''}`}>
