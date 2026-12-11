@@ -821,6 +821,7 @@ async function renderEnquiry(id) {
         ${row('Name', escapeHTML(e.name))}
         ${row('Phone', `<a href="tel:${escapeHTML(e.phone)}">${escapeHTML(e.phone)}</a>`)}
         ${row('Email', escapeHTML(e.email) || '—')}
+        ${row('Nationality', escapeHTML(e.nationality) || '—')}
         ${row('Received', formatDateTime(e.created_at))}
         ${row('Came from', escapeHTML(e.source || 'website'))}
       </div>
