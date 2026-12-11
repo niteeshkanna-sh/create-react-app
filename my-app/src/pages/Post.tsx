@@ -4,6 +4,7 @@ import postData from '../data/posts.json';
 import { Reveal } from '../components/Reveal';
 import { PageHeader } from './PageHeader';
 import { NotFound } from './NotFound';
+import { useSiteImageLookup } from '../content';
 
 /**
  * One article.
@@ -32,6 +33,13 @@ export function Post() {
   const { slug } = useParams<{ slug: string }>();
   const post = posts.find((p) => p.slug === slug);
 
+  // Above the early return, because it has to run on every render. Putting
+  // it next to the banner it feeds read better and was wrong: an address
+  // with no article behind it returns before this line, so the hook count
+  // would differ between a post that exists and one that does not, which is
+  // the one thing React will not have.
+  const imageFor = useSiteImageLookup();
+
   if (!post) return <NotFound />;
 
   // All of them, not the first three. With five articles a cut list is three
@@ -40,10 +48,17 @@ export function Post() {
   // made.
   const others = posts.filter((p) => p.slug !== post.slug);
 
+  // The article's own picture if one has been uploaded against its slot,
+  // and the blog's banner if not. Resolved here rather than inside
+  // PageHeader, which takes one slot and knows nothing about articles: the
+  // fallback is a fact about this page, not about every banner on the site.
+  const own = `blog-${post.slug}`;
+  const banner = imageFor(own) ? own : 'blog-hero';
+
   return (
     <>
       <PageHeader
-        photo="blog-hero"
+        photo={banner}
         scene="coast"
         title={post.title}
         imageAlt={post.title}
