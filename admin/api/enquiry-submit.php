@@ -87,6 +87,7 @@ $data = (new Validator($input))
     ->required('name', 'Your name')
     ->required('phone', 'Phone number')
     ->optional('email', 190)
+    ->optional('nationality', 60)
     ->optional('pickup_location', 190)
     ->optional('message', 2000)
     ->optional('requirements', 2000)
@@ -101,9 +102,59 @@ $wrong = [];
 
 // Phone is how the business calls back, so it has to be usable. Digits are
 // counted after stripping the punctuation people naturally type.
+//
+// Counting digits was all this did, and ten to fifteen of anything passed:
+// 0000000000 and 1234567890 were both accepted and both are somebody who
+// will never answer. An Indian mobile is ten digits beginning 6, 7, 8 or 9,
+// and that is the one rule worth enforcing here.
+//
+// It is not enforced on a number from anywhere else. Visitors from abroad
+// are a real part of this trade, their numbering plans are their own, and a
+// rule written here for a country nobody checked would turn away a real
+// customer. So a number carrying a country code -- a plus, or a leading 00
+// -- only has to be a plausible length.
+//
+// What is not allowed is a number with no country code that is not an Indian
+// one: 123456789 is a mistyped Indian number, and a genuine foreign number
+// cannot be rung from here without its code anyway. An Indian landline keeps
+// its place -- eleven digits beginning 0 is an STD code and a number.
+//
+// The same branches, in the same order, with the same words, are in
+// my-app/src/lib/enquiry.ts. Both forms check before posting; this is the
+// one that decides.
 $phoneDigits = preg_replace('/\D/', '', $data['phone']);
-if (strlen($phoneDigits) < 10 || strlen($phoneDigits) > 15) {
-    $wrong['phone'] = 'Please enter a valid phone number.';
+
+// A country code, written either way people write one. The plus has to be
+// read off the raw string, because stripping punctuation throws it away.
+// 00 counts only when a country code follows it. A plain str_starts_with
+// let 0000000000 through: ten zeroes read as the 00 prefix and an
+// eight-digit foreign number, which is within length and is nonsense. No
+// country code begins with 0.
+$international = preg_match('/^\s*\+/', $data['phone']) === 1
+    || preg_match('/^00[1-9]/', $phoneDigits) === 1;
+$indianMessage = 'Please enter a valid Indian mobile number, or include the country code.';
+
+if ($international) {
+    $national = preg_replace('/^00/', '', $phoneDigits);
+    if (strlen($national) < 8 || strlen($national) > 15) {
+        $wrong['phone'] = 'Please enter a valid phone number, with the country code.';
+    }
+} elseif (strlen($phoneDigits) === 12 && str_starts_with($phoneDigits, '91')) {
+    // +91 without the plus, which is how a lot of people type it.
+    if (preg_match('/^[6-9]\d{9}$/', substr($phoneDigits, 2)) !== 1) {
+        $wrong['phone'] = $indianMessage;
+    }
+} elseif (preg_match('/^0[1-9]\d{9}$/', $phoneDigits) === 1) {
+    // An STD code and a landline -- 04652 and six digits here. It answers,
+    // so it is a number worth taking. The digit after the leading 0 is the
+    // area code's first and is never another 0: without that, eleven zeroes
+    // passed as a landline.
+} elseif (strlen($phoneDigits) === 10) {
+    if (preg_match('/^[6-9]\d{9}$/', $phoneDigits) !== 1) {
+        $wrong['phone'] = $indianMessage;
+    }
+} else {
+    $wrong['phone'] = $indianMessage;
 }
 
 if ($data['email'] !== null && !filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
@@ -134,11 +185,12 @@ try {
         $number = next_number('ENQ');
         query(
             'INSERT INTO enquiries
-               (enquiry_number, name, phone, email, vehicle_id, start_date, return_date,
-                pickup_location, message, requirements, source, ip_address, user_agent, status)
-             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?, \'New\')',
-            [$number, $data['name'], $phoneDigits, $data['email'], $vehicleId,
-             $startDate, $returnDate, $data['pickup_location'], $data['message'],
+               (enquiry_number, name, phone, email, nationality, vehicle_id, start_date,
+                return_date, pickup_location, message, requirements, source, ip_address,
+                user_agent, status)
+             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?, \'New\')',
+            [$number, $data['name'], $phoneDigits, $data['email'], $data['nationality'],
+             $vehicleId, $startDate, $returnDate, $data['pickup_location'], $data['message'],
              $data['requirements'], 'website', $ip,
              substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 255) ?: null]
         );

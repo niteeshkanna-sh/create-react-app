@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { submitEnquiry } from '../lib/enquiry';
+import { submitEnquiry, phoneProblem } from '../lib/enquiry';
 import { useFleet } from '../lib/useFleet';
 import { useAvailability, busyForVehicle } from '../lib/useAvailability';
 import { DatePick } from './DatePick';
@@ -83,9 +83,21 @@ export function HeroEnquiry({
     const data = new FormData(event.currentTarget);
     const get = (k: string) => String(data.get(k) ?? '').trim();
 
+    // The browser blocks an empty required box here -- this form keeps its
+    // native validation -- but it has nothing to say about a number that is
+    // the right length and still cannot be rung. That check is shared with
+    // the contact form and with the server, so all three say the same thing.
+    const badPhone = phoneProblem(get('phone'));
+    if (badPhone !== null) {
+      setStatus({ kind: 'error', message: badPhone });
+      document.getElementById('heroPhone')?.focus();
+      return;
+    }
+
     const result = await submitEnquiry({
       name: get('name'),
       phone: get('phone'),
+      nationality: get('nationality'),
       startDate: get('start'),
       returnDate: get('return'),
       // Both: the id so the panel shows the enquiry against the real vehicle,
@@ -153,7 +165,9 @@ export function HeroEnquiry({
       <form
         onSubmit={handleSubmit}
         className={`mt-3 space-y-2 sm:mt-4 sm:space-y-2.5 ${
-          bar ? 'lg:mt-0 lg:grid lg:min-w-0 lg:flex-1 lg:grid-cols-12 lg:gap-x-3 lg:gap-y-3 lg:space-y-0' : ''
+          bar
+            ? 'lg:mt-0 lg:grid lg:min-w-0 lg:flex-1 lg:grid-cols-[repeat(14,minmax(0,1fr))] lg:gap-x-3 lg:gap-y-3 lg:space-y-0'
+            : ''
         }`}
         noValidate={false}
       >
@@ -175,7 +189,7 @@ export function HeroEnquiry({
           <div className={`${cars.length ? 'col-span-2' : ''} ${bar ? 'lg:col-span-2' : ''}`}>
             <label className={cap} htmlFor="heroPhone">Phone</label>
             <input id="heroPhone" name="phone" required type="tel" inputMode="tel"
-                   autoComplete="tel" placeholder="10-digit" className={box} />
+                   autoComplete="tel" placeholder="10-digit or +code" className={box} />
           </div>
 
           {cars.length ? (
@@ -195,6 +209,20 @@ export function HeroEnquiry({
               </select>
             </div>
           ) : null}
+        </div>
+
+        {/* Two choices, not a list of countries: the answer is used for one
+            thing, which is whether an International Driving Permit is needed
+            beside the licence. A country name would be more precise and no
+            more useful, and it would be a free-text box in a bar that is
+            already five fields long. Optional. */}
+        <div className={bar ? 'lg:col-span-2' : ''}>
+          <label className={cap} htmlFor="heroNationality">Nationality</label>
+          <select id="heroNationality" name="nationality" className={`${box} pr-7`}>
+            <option value="">Choose</option>
+            <option value="Indian">Indian</option>
+            <option value="Foreign national">Foreign national</option>
+          </select>
         </div>
 
         <div className={`grid grid-cols-2 gap-2 sm:gap-2.5 ${bar ? 'lg:contents' : ''}`}>
@@ -238,7 +266,7 @@ export function HeroEnquiry({
                aria-hidden="true" className="hidden" />
 
         {status.kind === 'error' ? (
-          <p role="alert" className={`rounded-lg bg-danger/10 px-3 py-2 text-[13px] text-danger ${bar ? 'lg:col-span-12' : ''}`}>
+          <p role="alert" className={`rounded-lg bg-danger/10 px-3 py-2 text-[13px] text-danger ${bar ? 'lg:col-span-14' : ''}`}>
             {status.message}
           </p>
         ) : null}
@@ -251,7 +279,7 @@ export function HeroEnquiry({
             button on the right, where the thumb ends up. */}
         <div
           className={`mt-0.5 grid grid-cols-2 gap-2 ${
-            bar ? 'lg:col-span-12 lg:mt-0 lg:flex lg:justify-end' : ''
+            bar ? 'lg:col-span-14 lg:mt-0 lg:flex lg:justify-end' : ''
           }`}
         >
           <WhatsAppButton
@@ -286,7 +314,7 @@ export function HeroEnquiry({
             one the owner can edit; this is the one written into the code. */}
         <p
           className={`hidden text-center text-[11px] leading-snug text-ink-faint sm:block ${
-            bar ? 'lg:col-span-12 lg:text-right' : ''
+            bar ? 'lg:col-span-14 lg:text-right' : ''
           }`}
         >
           No payment now. We call you back to confirm.

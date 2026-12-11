@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { submitEnquiry } from '../lib/enquiry';
+import { submitEnquiry, phoneProblem } from '../lib/enquiry';
 import { useFleet } from '../lib/useFleet';
 import { useAvailability, busyForVehicle } from '../lib/useAvailability';
 import { DatePick } from './DatePick';
@@ -99,10 +99,8 @@ export function Enquiry() {
     if (phone === '') wrong.phone = 'Phone number is required.';
     if (Object.keys(wrong).length > 0) return wrong;
 
-    const digits = phone.replace(/\D/g, '');
-    if (digits.length < 10 || digits.length > 15) {
-      wrong.phone = 'Please enter a valid phone number.';
-    }
+    const bad = phoneProblem(phone);
+    if (bad !== null) wrong.phone = bad;
     return wrong;
   }
 
@@ -125,6 +123,7 @@ export function Enquiry() {
       name: get('name'),
       phone: get('phone'),
       email: get('email'),
+      nationality: get('nationality'),
       pickupLocation: get('pickup'),
       startDate: get('start'),
       returnDate: get('return'),
@@ -262,6 +261,24 @@ export function Enquiry() {
           </label>
           <input id="email" name="email" type="email" autoComplete="email" {...wrong('email')} />
           {why('email')}
+        </div>
+
+        {/* Two choices rather than a list of countries, because two is what
+            the answer is used for: an Indian licence is handed over at the
+            car, a foreign one needs an International Driving Permit beside
+            it. A country name would be more precise and no more useful, and
+            it would be a free-text box on a phone. Optional, like the rest
+            of this half of the form. */}
+        <div>
+          <label className={label} htmlFor="nationality">
+            Nationality <span className="text-ink-faint">(optional)</span>
+          </label>
+          <select id="nationality" name="nationality" {...wrong('nationality')}>
+            <option value="">Choose nationality</option>
+            <option value="Indian">Indian</option>
+            <option value="Foreign national">Foreign national</option>
+          </select>
+          {why('nationality')}
         </div>
 
         {cars.length === 0 ? null : (
