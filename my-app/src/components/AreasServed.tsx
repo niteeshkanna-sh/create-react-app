@@ -142,7 +142,11 @@ export function AreasServed() {
             <p className="deliver-intro">{intro}</p>
           </Reveal>
 
-          <div className="mt-9 grid gap-x-10 gap-y-2 lg:grid-cols-3">
+          {/* Cards, so a row of them ends level. They were three columns
+              with a gold rule down the left of the first two and nothing
+              down the third, each as long as whatever happened to be in
+              it. */}
+          <div className="mt-9 grid items-stretch gap-4 sm:gap-5 lg:grid-cols-3">
             {pickupData.groups.map((group, g) => (
               <Reveal key={group.town} delay={g * 150} className="route-stop">
                 <span aria-hidden="true" className="route-dot" />

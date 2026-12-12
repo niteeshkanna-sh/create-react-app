@@ -1242,7 +1242,7 @@ footer {
 }
 
 .deliver-band .route-line {
-  color: color-mix(in srgb, #fff 56%, transparent);
+  color: color-mix(in srgb, #fff 72%, transparent);
 }
 
 .route-chips {
@@ -1417,25 +1417,46 @@ footer {
   object-position: 70% 40%;
 }
 
-/* Dark where the words are, clear where the picture is. Two stops rather than
-   a flat tint: a uniform scrim over a photograph dims the part worth seeing
-   as much as the part being written on. */
+/* A scrim over the whole band, at every width.
+
+   It used to run left to right -- navy at the left edge, 18% navy at the
+   right -- because the words were in the left half and the picture was
+   meant to show through on the right. The right-hand half then became the
+   third pickup group, and the scrim was never told: a column of white text
+   sat on the clearest 38% of a photograph of a car in sunlight, which is
+   the one place on this page where nothing could be read.
+
+   Still shaped rather than flat, so the picture is not killed outright --
+   but the lightest stop is 72%, which is a floor the words can live on
+   wherever they land. */
 .deliver-veil {
   position: absolute;
   inset: 0;
   z-index: -1;
   background:
+    /* Along the bottom, under the "somewhere not listed" line, which is the
+       one piece of text down there and has nothing of its own behind it. */
+    linear-gradient(
+      180deg,
+      transparent 72%,
+      color-mix(in srgb, var(--color-navy-deep) 86%, transparent) 100%
+    ),
+    /* Heaviest at the left, where the heading and the sentence under it sit
+       on nothing but the band, and lightest at the right, which is empty
+       above the cards. The floor is 55% rather than the 18% it used to
+       be: that 18% was aimed at a half of the band that had no words in
+       it, and then the third pickup group moved into it. */
     linear-gradient(
       100deg,
       var(--color-navy-deep) 0%,
-      color-mix(in srgb, var(--color-navy) 92%, transparent) 38%,
-      color-mix(in srgb, var(--color-navy) 55%, transparent) 62%,
-      color-mix(in srgb, var(--color-navy) 18%, transparent) 100%
+      color-mix(in srgb, var(--color-navy) 90%, transparent) 34%,
+      color-mix(in srgb, var(--color-navy) 70%, transparent) 62%,
+      color-mix(in srgb, var(--color-navy) 55%, transparent) 100%
     );
 }
 
-/* Below the breakpoint the two columns stack, so the picture is behind
-   everything rather than beside it and needs covering throughout. */
+/* Below the breakpoint the cards stack and the heading runs the full width,
+   so there is no empty side to show the picture through. */
 @media (max-width: 1023px) {
   .deliver-veil {
     background: linear-gradient(
@@ -1503,7 +1524,52 @@ footer {
 }
 
 /* The route, on dark. The shapes are shared with the light version; only the
-   colours change, so the two cannot drift apart in spacing or timing. */
+   colours change, so the two cannot drift apart in spacing or timing --
+   except in this band, where the three groups sit side by side and the
+   route metaphor stops making sense.
+
+   A dot with a line running down from it says "and then the next one". That
+   is true of a stacked list and false of three columns, and it drew a gold
+   rule down the left of the first two groups and none down the third,
+   because the rule is :not(:last-child). Three columns of different lengths
+   with two ragged rules beside them was most of what made this band look
+   unfinished.
+
+   So in here they are cards: one surface each, a gold edge along the top,
+   and the same height whatever is in them. */
+.deliver-band .route-stop {
+  height: 100%;
+  padding: 1.5rem 1.4rem 1.6rem;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, #fff 13%, transparent);
+  /* 72%, measured against the worst case: a card sitting on pure white
+     leaves white text at 6.3:1, so the picture showing through behind it
+     can never take the words below 4.5. */
+  background: color-mix(in srgb, var(--color-navy-deep) 72%, transparent);
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+}
+
+.deliver-band .route-stop::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--color-gold) 0%,
+    color-mix(in srgb, var(--color-gold) 35%, transparent) 100%
+  );
+}
+
+/* The dot and the segment below it belong to the stacked version. */
+.deliver-band .route-dot,
+.deliver-band .route-stop:not(:last-child)::after {
+  display: none;
+}
+
 .deliver-band .route-town {
   color: #fff;
 }
@@ -1512,19 +1578,10 @@ footer {
   color: color-mix(in srgb, #fff 52%, transparent);
 }
 
-.deliver-band .route-stop:not(:last-child)::after {
-  background: linear-gradient(
-    180deg,
-    var(--color-gold) 0%,
-    color-mix(in srgb, var(--color-gold) 30%, transparent) 100%
-  );
-}
-
 .deliver-band .route-chip {
-  border-color: color-mix(in srgb, #fff 18%, transparent);
-  background: color-mix(in srgb, #fff 10%, transparent);
-  color: color-mix(in srgb, #fff 92%, transparent);
-  backdrop-filter: blur(6px);
+  border-color: color-mix(in srgb, #fff 22%, transparent);
+  background: color-mix(in srgb, #fff 14%, transparent);
+  color: #fff;
 }
 
 .deliver-band .route-chip:hover,
