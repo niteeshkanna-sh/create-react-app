@@ -1787,87 +1787,35 @@ footer {
    ring up to ask, answered. So it gets a band of its own -- the banner
    photograph almost entirely under navy, with the same gold glow the banner
    uses, and the questions on white cards over it. */
-/* The picture, actually visible.
+/* The questions used to sit on a darkened photograph, and the photograph
+   won. A yellow car at sunrise ran straight under the middle of the list, so
+   some rows were read against a mountain and some against a headlight, and
+   the band was the third dark one in a row this far down the page -- the
+   areas panel above it and the call-to-action below it are both dark too.
 
-   It was at 22% under a wash that was itself 80-88% navy: about three per
-   cent of a photograph got through, which is a flat black band carrying the
-   weight of an image file. The picture is a gold car under a gold sunrise
-   between navy mountains -- the site's own two colours, taken from life --
-   so it is worth seeing.
-
-   Darkened with a filter rather than by laying navy over it. Navy over a
-   warm photograph mixes towards neither colour and the band came out brown:
-   brightness() keeps the hues where they are and only takes the light out,
-   so the gold stays gold. saturate() puts back the little that dimming
-   costs. */
-.faq-photo {
-  opacity: 1;
-  /* 0.5, not 0.4: the measured worst case behind the smallest text is 7.9:1
-     against the 4.5 it needs, so there is room to let more of the picture
-     through and still be read comfortably.
-
-     saturate stays close to 1. Pushed to 1.3 the dimmed gold swung green --
-     dimming compresses the channels together and over-saturating then
-     exaggerates whichever came out on top. */
-  filter: brightness(0.5) saturate(1.08) contrast(1.06);
-}
-
-/* Three layers over it, each with a job.
-
-   None of them is a flat wash. A flat one has to be dark enough for the
-   worst case everywhere, so it buries the whole picture to protect text that
-   only sits in two places. These are shaped like the content instead. */
-.faq-wash {
-  background:
-    /* The gold lift along the top edge, softer than it was: the sunrise in
-       the photograph does most of that work now. */
-    radial-gradient(
-      38rem 24rem at 50% -12%,
-      color-mix(in srgb, var(--color-gold) 12%, transparent) 0%,
-      transparent 64%
-    ),
-    /* A vignette. The middle is left alone and the corners go to navy, which
-       is what stops a rectangular photograph reading as a photograph pasted
-       into the page. */
-    radial-gradient(
-      125% 105% at 50% 48%,
-      transparent 28%,
-      color-mix(in srgb, var(--color-navy-deep) 80%, transparent) 100%
-    ),
-    /* Heaviest at the very top and the very bottom: the heading sits in one
-       and the band meets its neighbours at both. */
-    linear-gradient(
-      to bottom,
-      var(--color-navy-deep) 0%,
-      color-mix(in srgb, var(--color-navy-deep) 62%, transparent) 22%,
-      color-mix(in srgb, var(--color-navy-deep) 34%, transparent) 50%,
-      color-mix(in srgb, var(--color-navy-deep) 62%, transparent) 80%,
-      var(--color-navy-deep) 100%
-    );
-}
+   It is the warm band the rest of the page alternates with now, and the
+   questions are white cards on it like every other card on this site. The
+   picture it used to use has not been thrown away: it stands in the left
+   column from the large breakpoint up, where there was nothing under the
+   button but air. */
 
 /* Safari still draws its own triangle for a summary unless told twice. */
 .faq-panel summary::-webkit-details-marker {
   display: none;
 }
 
-/* A panel of the band's own navy, lit from within, rather than a cream card.
-   Ten pale blocks on a dark photograph read as a stack of paper dropped on
-   the page: the section fought the banner behind it and won, which is not
-   what a photograph is for.
-
-   80%, up from 62%, because the picture behind it is no longer buried. The
-   figure is measured rather than judged: with a white rectangle in the slot
-   -- the brightest thing anyone could upload -- the worst backdrop under any
-   text in this band comes out at 6.6:1 against the 4.5 it needs, at phone
-   and desktop width, on this page and the tariff. */
+/* A white card on the warm band, which is what every other card on this
+   site is. It was navy lit from within on a photograph, and the contrast
+   that cost it was the whole problem: a row of dark text-on-dark with a
+   gold hairline reads as a row only once you look for it, and the brightest
+   part of the picture ran under the middle of the list. */
 .faq-panel {
-  background: color-mix(in srgb, var(--color-navy-deep) 80%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-gold) 26%, transparent);
-  backdrop-filter: blur(6px);
+  background: #fff;
+  border: 1px solid var(--color-line);
+  box-shadow: 0 6px 18px rgb(60 42 12 / 0.05);
   transition:
     border-color 0.2s ease,
-    background-color 0.2s ease,
+    box-shadow 0.2s ease,
     transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -1883,15 +1831,16 @@ footer {
 }
 
 .faq-panel:hover {
-  border-color: color-mix(in srgb, var(--color-gold) 42%, transparent);
+  border-color: color-mix(in srgb, var(--color-gold) 55%, transparent);
   transform: translate3d(0, -2px, 0);
 }
 
-/* The open one is the one being read, so it is the one lit. */
+/* The open one is the one being read, so it is the one that stands off the
+   page. A gold edge rather than a gold fill: the fill would make the answer
+   harder to read than the questions around it, which is backwards. */
 .faq-panel[open] {
-  background: color-mix(in srgb, var(--color-navy-deep) 82%, transparent);
-  border-color: color-mix(in srgb, var(--color-gold) 55%, transparent);
-  box-shadow: 0 18px 44px rgb(14 10 3 / 0.45);
+  border-color: var(--color-gold);
+  box-shadow: 0 14px 34px rgb(60 42 12 / 0.12);
 }
 
 .faq-chevron {
@@ -3530,9 +3479,9 @@ a.offer-card:hover {
  */
 .faq-chip {
   border-radius: 999px;
-  border: 1px solid rgb(255 255 255 / 0.18);
-  background: rgb(255 255 255 / 0.07);
-  color: rgb(255 255 255 / 0.8);
+  border: 1px solid var(--color-line);
+  background: #fff;
+  color: var(--color-ink-dim);
   padding: 0.4rem 0.9rem;
   font-size: 13px;
   font-weight: 600;
@@ -3544,13 +3493,15 @@ a.offer-card:hover {
 }
 
 .faq-chip:hover {
-  border-color: rgb(255 170 0 / 0.5);
-  color: #fff;
+  border-color: color-mix(in srgb, var(--color-gold) 60%, transparent);
+  color: var(--color-navy);
 }
 
+/* The one you are on is solid, and the rest are outlines. It was a gradient,
+   which at this size is a smear rather than a colour. */
 .faq-chip[aria-pressed='true'] {
-  background: linear-gradient(135deg, var(--color-gold-light), var(--color-gold-mid));
-  border-color: transparent;
+  background: var(--color-gold);
+  border-color: var(--color-gold);
   color: var(--color-navy);
 }
 

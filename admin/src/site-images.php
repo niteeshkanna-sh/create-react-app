@@ -82,11 +82,13 @@ const SITE_IMAGE_SLOTS = [
     'blog-one-day-kanyakumari-by-car'              => 'Article: A one-day Kanyakumari drive, with honest timings',
     'blog-documents-to-rent-a-self-drive-car'      => 'Article: What documents you need to rent a self-drive car in Tamil Nadu',
 
-    // Behind the questions band, which stands on the home page and on the
-    // tariff page. It had no slot and quietly borrowed the home page's
-    // background, so there was no way to set it here and the tariff page's
-    // questions sat over the home page's photograph.
-    'faq'           => 'Questions panel background',
+    // The questions band had a slot here and no longer does. It is a band of
+    // white cards on cream now, with no photograph anywhere in it, so there
+    // is nothing for an upload to appear in -- and a slot that displays
+    // nowhere is a door that opens on nothing, which is the same reason the
+    // five retired service-page banners went. Nothing was ever uploaded to
+    // it: the band was still showing the committed file the day it was
+    // removed.
 
     // The panel on the home page listing the towns served.
     'coast'         => 'Areas we serve panel',
@@ -151,11 +153,6 @@ const SITE_IMAGE_SHAPES = [
 
     // Full-bleed sections, which are seen at whatever the window is.
     'home-hero' => [16, 9, 1600, 900],
-    // The questions band is shorter than the home page's, and almost entirely
-    // behind navy -- so it is cropped wider and saved smaller. Nothing in it
-    // is ever read; it is there to stop the band being a flat colour.
-    'faq'       => [16, 7, 1400, 613],
-
     // The banner tiles show their picture in the right-hand half, faded out
     // towards the words. Small, because that is all any of them is ever
     // drawn at -- a tile is about 200 points wide on a laptop.
@@ -240,7 +237,6 @@ const SITE_IMAGE_KEYWORDS = [
     'why-us-5'  => 'self drive car delivered Kanyakumari',
     'why-us-6'  => 'rental car on the road Kanyakumari district',
     'coast'     => 'car rental delivery areas Kanyakumari district',
-    'faq'       => 'self drive car rental questions Kanyakumari',
 
     'cars'             => 'self drive cars for rent Nagercoil',
     'bikes'            => 'two wheeler rental Kanyakumari',
